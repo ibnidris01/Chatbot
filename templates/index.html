@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chatbot</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.5.0/css/all.css">
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='style.css') }}"/>
+</head>
+<body>
+    <div class="container-fluid h-100" style="background-image: url('{{ url_for('static', filename='fpi3.jpg') }}'); background-size: cover; background-position: center;">
+        <div class="row justify-content-center h-100">
+            <div class="col-md-8 col-xl-6 chat">
+                <div class="card">
+                    <div class="card-header msg_head">
+                        <div class="d-flex bd-highlight">
+                            <div class="img_cont">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="56" height="60" fill="white" class="bi bi-app" viewBox="0 0 16 16">
+                                    <path d="M11 2a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3zM5 1a4 4 0 0 0-4 4v6a4 4 0 0 0 4 4h6a4 4 0 0 0 4-4V5a4 4 0 0 0-4-4z"/>
+                                </svg>
+                                <span class="online_icon"></span>
+                            </div>
+                            <div class="user_info">
+                                <span>Chat With Me</span>
+                                <p>HI There!</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="messageFormeight" class="card-body msg_card_body"></div>
+                    <div class="card-footer">
+                        <form id="messageArea" class="input-group">
+                            <input type="text" id="text" name="msg" placeholder="Type your message..." autocomplete="off" class="form-control type_msg" required/>
+                            <div class="input-group-append">
+                                <button type="submit" id="send" class="input-group-text send_btn"><i class="fas fa-location-arrow"></i></button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            $('#messageArea').on('submit', function(e) {
+                e.preventDefault();
+                
+                const messageText = $('#text').val();
+                if (messageText.trim() === '') return; // Prevent sending empty messages
+
+                // Append user message to chat
+                $('#messageFormeight').append(`
+                    <div class="msg_cotainer_send">
+                        ${messageText}
+                        <span class="msg_time_send">${new Date().toLocaleTimeString()}</span>
+                    </div>
+                `);
+                $('#text').val(''); // Clear input
+
+                // Send message to server
+                $.post('/send', { msg: messageText }, function(data) {
+                    $('#messageFormeight').append(`
+                        <div class="msg_cotainer">
+                            ${data.response}
+                            <span class="msg_time">${new Date().toLocaleTimeString()}</span>
+                        </div>
+                    `);
+                    // Scroll to the bottom of the chat
+                    $('#messageFormeight').scrollTop($('#messageFormeight')[0].scrollHeight);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
